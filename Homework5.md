@@ -139,3 +139,29 @@ baltimore_monthly <- baltimore_monthly %>%
 
 # Freddie Gray was arrested on April 12, 2015.
 freddie_gray_arrest <- as.Date("2015-04-12")
+
+#plot
+baltimore_plot <- ggplot(
+  data = baltimore_monthly,
+  mapping = aes(
+    x = month_date,
+    y = monthly_homicides
+  )
+) +
+  # Draw one bar for each month and color bars by season.
+  geom_col(
+    mapping = aes(fill = season),
+    width = 25,
+    color = "gray35",
+    linewidth = 0.25
+  ) +
+
+  # Add a smooth line to show seasonal and long-term trends.
+  geom_smooth(
+    method = "loess",
+    formula = y ~ x,
+    span = 0.12,
+    se = FALSE,
+    color = "#1F5BFF",
+    linewidth = 1.15
+  ) +
