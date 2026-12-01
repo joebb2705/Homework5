@@ -28,3 +28,17 @@ if (!file.exists(data_file)) {
     )
   )
 }
+
+# Create the figures folder if it does not already exist.
+if (!dir.exists(figure_folder)) {
+  dir.create(figure_folder, recursive = TRUE)
+}
+
+homicides_raw <- read_csv(
+  file = data_file,
+  locale = locale(encoding = "Latin1"),
+  show_col_types = FALSE
+)
+
+glimpse(homicides_raw)
+
