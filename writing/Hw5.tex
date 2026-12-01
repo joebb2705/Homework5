@@ -1,0 +1,253 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Hw5},
+  pdfauthor={Joe Beierle},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Hw5}
+\author{Joe Beierle}
+\date{2026-12-01}
+
+\begin{document}
+\maketitle
+
+```r required\_packages \textless- c(``tidyverse'', ``lubridate'')
+missing\_packages \textless- required\_packages{[} !required\_packages
+\%in\% rownames(installed.packages()){]}
+
+if (length(missing\_packages) \textgreater{} 0) \{
+install.packages(missing\_packages) \}
+
+library(tidyverse) library(lubridate)
+
+\section{directory and homicide-data.csv is inside the data
+folder.}\label{directory-and-homicide-data.csv-is-inside-the-data-folder.}
+
+data\_file \textless- file.path(``data'', ``homicide-data.csv'')
+figure\_folder \textless- ``figures'' figure\_file \textless- file.path(
+figure\_folder, ``baltimore\_monthly\_homicides.png'' )
+
+if (!file.exists(data\_file)) \{ stop( paste0( ``The data file was not
+found at:'', data\_file, ``\nMove homicide-data.csv into the data folder
+and run the code again.'' ) ) \}
+
+\section{Create the figures folder if it does not already
+exist.}\label{create-the-figures-folder-if-it-does-not-already-exist.}
+
+if (!dir.exists(figure\_folder)) \{ dir.create(figure\_folder, recursive
+= TRUE) \}
+
+homicides\_raw \textless- read\_csv( file = data\_file, locale =
+locale(encoding = ``Latin1''), show\_col\_types = FALSE )
+
+glimpse(homicides\_raw)
+
+required\_columns \textless- c( ``reported\_date'', ``city'', ``state''
+)
+
+missing\_columns \textless- setdiff( required\_columns,
+names(homicides\_raw) )
+
+if (length(missing\_columns) \textgreater{} 0) \{ stop( paste( ``The
+dataset is missing these required columns:'', paste(missing\_columns,
+collapse = ``,'') ) ) \}
+
+\#city labels homicides\_clean \textless- homicides\_raw
+\%\textgreater\% mutate( \# Convert the numeric YYYYMMDD field into an R
+Date. reported\_date = ymd(as.character(reported\_date)),
+
+\begin{verbatim}
+# Combine city and state for easier filtering.
+city_state = paste(city, state, sep = ", ")
+\end{verbatim}
+
+)
+
+\section{Check whether any dates failed to
+convert.}\label{check-whether-any-dates-failed-to-convert.}
+
+failed\_dates \textless- sum(is.na(homicides\_clean\$reported\_date))
+cat(``Dates that could not be converted:'', failed\_dates, ``\n'')
+
+\#filter to Baltimore baltimore\_homicides \textless- homicides\_clean
+\%\textgreater\% filter( city == ``Baltimore'', state == ``MD'',
+!is.na(reported\_date) )
+
+\section{Stop if the Baltimore filter unexpectedly produces no
+rows.}\label{stop-if-the-baltimore-filter-unexpectedly-produces-no-rows.}
+
+if (nrow(baltimore\_homicides) == 0) \{ stop(``No Baltimore, MD records
+were found in the dataset.'') \}
+
+cat( ``Baltimore homicide records:'', nrow(baltimore\_homicides), ``\n''
+)
+
+\#monthly homicide counts baltimore\_monthly \textless-
+baltimore\_homicides \%\textgreater\% mutate( \# Convert every date to
+the first day of its month. month\_date = floor\_date( reported\_date,
+unit = ``month'' ) ) \%\textgreater\% count( month\_date, name =
+``monthly\_homicides'' ) \%\textgreater\% \# Include any months with
+zero recorded homicides. complete( month\_date = seq.Date( from =
+min(month\_date), to = max(month\_date), by = ``month'' ), fill =
+list(monthly\_homicides = 0) ) \%\textgreater\% arrange(month\_date)
+
+\#colder vs warmer months baltimore\_monthly \textless-
+baltimore\_monthly \%\textgreater\% mutate( month\_number =
+month(month\_date),
+
+\begin{verbatim}
+# November through April are colder months.
+# May through October are warmer months.
+season = case_when(
+  month_number %in% c(11, 12, 1, 2, 3, 4) ~ "Winter",
+  month_number %in% c(5, 6, 7, 8, 9, 10) ~ "Summer"
+),
+
+# Set the order used in the graph legend.
+season = factor(
+  season,
+  levels = c("Summer", "Winter")
+)
+\end{verbatim}
+
+)
+
+\section{Freddie Gray was arrested on April 12,
+2015.}\label{freddie-gray-was-arrested-on-april-12-2015.}
+
+freddie\_gray\_arrest \textless- as.Date(``2015-04-12'')
+
+\#plot baltimore\_plot \textless- ggplot( data = baltimore\_monthly,
+mapping = aes( x = month\_date, y = monthly\_homicides ) ) + \# Draw one
+bar for each month and color bars by season. geom\_col( mapping =
+aes(fill = season), width = 25, color = ``gray35'', linewidth = 0.25 ) +
+
+\# Add a smooth line to show seasonal and long-term trends.
+geom\_smooth( method = ``loess'', formula = y \textasciitilde{} x, span
+= 0.12, se = FALSE, color = ``\#1F5BFF'', linewidth = 1.15 ) +
+
+\# Add the dashed red reference line. geom\_vline( xintercept =
+as.numeric(freddie\_gray\_arrest), color = ``\#FF3030'', linetype =
+``dashed'', linewidth = 0.9 ) +
+
+\# Add the two-line reference label to the left of the line. annotate(
+geom = ``text'', x = as.Date(``2015-03-15''), y = 44, label = ``Arrest
+of\nFreddie Gray'', color = ``white'', size = 3.8, hjust = 1, vjust = 0
+) +
+
+\# Match the gray warmer-month and blue colder-month bars.
+scale\_fill\_manual( name = NULL, values = c( ``Summer'' = ``\#CECECE'',
+``Winter'' = ``\#9DD0E1'' ), breaks = c(``Summer'', ``Winter''), labels
+= c(``Summer'', ``Winter'') ) +
+
+\# Format the horizontal date axis. scale\_x\_date( breaks = seq.Date(
+from = as.Date(``2008-01-01''), to = as.Date(``2018-01-01''), by = ``2
+years'' ), date\_labels = ``\%Y'', limits = as.Date(c(``2007-01-01'',
+``2018-06-30'')), expand = expansion(mult = c(0, 0)) ) +
+
+\# Format the vertical count axis. scale\_y\_continuous( breaks = seq(0,
+40, by = 10), limits = c(0, 47), expand = expansion(mult = c(0, 0)) ) +
+
+\# Add the graph title and axis labels. labs( title = ``Homicides in
+Baltimore, MD'', x = ``Date'', y = ``Monthly homicides'' ) +
+
+\# Use a gray background to resemble the assigned graph.
+theme\_gray(base\_size = 11) +
+
+\# Make final visual adjustments. theme( plot.title = element\_text(
+size = 14, face = ``plain'', hjust = 0 ), axis.title =
+element\_text(color = ``black''), axis.text = element\_text(color =
+``gray25''), panel.grid.minor = element\_blank(), legend.position =
+``bottom'', legend.direction = ``horizontal'', legend.key.height =
+grid::unit(0.55, ``cm''), legend.key.width = grid::unit(0.55, ``cm''),
+legend.margin = margin(t = 8) ) +
+
+\# Keep the legend symbols consistent with the graph bars. guides( fill
+= guide\_legend( override.aes = list( color = ``gray35'', linewidth =
+0.25 ) ) )
+
+print(baltimore\_plot) ggsave( filename = figure\_file, plot =
+baltimore\_plot, width = 9, height = 3.2, units = ``in'', dpi = 300, bg
+= ``white'' )
+
+cat(``Graph saved to:'', figure\_file, ``\n'')
+
+\#summaryinfo monthly\_summary \textless- baltimore\_monthly
+\%\textgreater\% summarise( first\_month = min(month\_date), last\_month
+= max(month\_date), total\_homicides = sum(monthly\_homicides),
+mean\_per\_month = mean(monthly\_homicides), median\_per\_month =
+median(monthly\_homicides), minimum\_per\_month =
+min(monthly\_homicides), maximum\_per\_month = max(monthly\_homicides) )
+
+print(monthly\_summary) monthly\_output\_file \textless- file.path(
+figure\_folder, ``baltimore\_monthly\_homicides.csv'' )
+
+write\_csv( baltimore\_monthly, monthly\_output\_file )
+
+cat(``Monthly data saved to:'', monthly\_output\_file, ``\n'')
+
+\end{document}
