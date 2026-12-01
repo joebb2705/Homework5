@@ -136,3 +136,6 @@ baltimore_monthly <- baltimore_monthly %>%
       levels = c("Summer", "Winter")
     )
   )
+
+# Freddie Gray was arrested on April 12, 2015.
+freddie_gray_arrest <- as.Date("2015-04-12")
