@@ -62,3 +62,12 @@ if (length(missing_columns) > 0) {
   )
 }
 
+#city labels
+homicides_clean <- homicides_raw %>%
+  mutate(
+    # Convert the numeric YYYYMMDD field into an R Date.
+    reported_date = ymd(as.character(reported_date)),
+
+    # Combine city and state for easier filtering.
+    city_state = paste(city, state, sep = ", ")
+  )
