@@ -173,3 +173,26 @@ baltimore_plot <- ggplot(
     linetype = "dashed",
     linewidth = 0.9
   ) +
+
+  # Add the two-line reference label to the left of the line.
+  annotate(
+    geom = "text",
+    x = as.Date("2015-03-15"),
+    y = 44,
+    label = "Arrest of\nFreddie Gray",
+    color = "white",
+    size = 3.8,
+    hjust = 1,
+    vjust = 0
+  ) +
+
+  # Match the gray warmer-month and blue colder-month bars.
+  scale_fill_manual(
+    name = NULL,
+    values = c(
+      "Summer" = "#CECECE",
+      "Winter" = "#9DD0E1"
+    ),
+    breaks = c("Summer", "Winter"),
+    labels = c("Summer", "Winter")
+  ) +
