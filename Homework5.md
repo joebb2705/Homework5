@@ -222,3 +222,33 @@ baltimore_plot <- ggplot(
     x = "Date",
     y = "Monthly homicides"
   ) +
+
+ # Use a gray background to resemble the assigned graph.
+  theme_gray(base_size = 11) +
+
+  # Make final visual adjustments.
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "plain",
+      hjust = 0
+    ),
+    axis.title = element_text(color = "black"),
+    axis.text = element_text(color = "gray25"),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    legend.direction = "horizontal",
+    legend.key.height = grid::unit(0.55, "cm"),
+    legend.key.width = grid::unit(0.55, "cm"),
+    legend.margin = margin(t = 8)
+  ) +
+
+  # Keep the legend symbols consistent with the graph bars.
+  guides(
+    fill = guide_legend(
+      override.aes = list(
+        color = "gray35",
+        linewidth = 0.25
+      )
+    )
+  )
