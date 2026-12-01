@@ -1,0 +1,30 @@
+```r
+required_packages <- c("tidyverse", "lubridate")
+missing_packages <- required_packages[
+  !required_packages %in% rownames(installed.packages())
+]
+
+if (length(missing_packages) > 0) {
+  install.packages(missing_packages)
+}
+
+library(tidyverse)
+library(lubridate)
+
+# directory and homicide-data.csv is inside the data folder.
+data_file <- file.path("data", "homicide-data.csv")
+figure_folder <- "figures"
+figure_file <- file.path(
+  figure_folder,
+  "baltimore_monthly_homicides.png"
+)
+
+if (!file.exists(data_file)) {
+  stop(
+    paste0(
+      "The data file was not found at: ",
+      data_file,
+      "\nMove homicide-data.csv into the data folder and run the code again."
+    )
+  )
+}
