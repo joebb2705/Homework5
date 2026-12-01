@@ -252,3 +252,41 @@ baltimore_plot <- ggplot(
       )
     )
   )
+
+print(baltimore_plot)
+ggsave(
+  filename = figure_file,
+  plot = baltimore_plot,
+  width = 9,
+  height = 3.2,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+cat("Graph saved to:", figure_file, "\n")
+
+#summaryinfo
+monthly_summary <- baltimore_monthly %>%
+  summarise(
+    first_month = min(month_date),
+    last_month = max(month_date),
+    total_homicides = sum(monthly_homicides),
+    mean_per_month = mean(monthly_homicides),
+    median_per_month = median(monthly_homicides),
+    minimum_per_month = min(monthly_homicides),
+    maximum_per_month = max(monthly_homicides)
+  )
+
+print(monthly_summary)
+monthly_output_file <- file.path(
+  figure_folder,
+  "baltimore_monthly_homicides.csv"
+)
+
+write_csv(
+  baltimore_monthly,
+  monthly_output_file
+)
+
+cat("Monthly data saved to:", monthly_output_file, "\n")
