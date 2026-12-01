@@ -71,3 +71,26 @@ homicides_clean <- homicides_raw %>%
     # Combine city and state for easier filtering.
     city_state = paste(city, state, sep = ", ")
   )
+
+# Check whether any dates failed to convert.
+failed_dates <- sum(is.na(homicides_clean$reported_date))
+cat("Dates that could not be converted:", failed_dates, "\n")
+
+#filter to Baltimore
+baltimore_homicides <- homicides_clean %>%
+  filter(
+    city == "Baltimore",
+    state == "MD",
+    !is.na(reported_date)
+  )
+
+# Stop if the Baltimore filter unexpectedly produces no rows.
+if (nrow(baltimore_homicides) == 0) {
+  stop("No Baltimore, MD records were found in the dataset.")
+}
+
+cat(
+  "Baltimore homicide records:",
+  nrow(baltimore_homicides),
+  "\n"
+)
