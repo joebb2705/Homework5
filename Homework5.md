@@ -94,3 +94,27 @@ cat(
   nrow(baltimore_homicides),
   "\n"
 )
+
+#monthly homicide counts
+baltimore_monthly <- baltimore_homicides %>%
+  mutate(
+    # Convert every date to the first day of its month.
+    month_date = floor_date(
+      reported_date,
+      unit = "month"
+    )
+  ) %>%
+  count(
+    month_date,
+    name = "monthly_homicides"
+  ) %>%
+  # Include any months with zero recorded homicides.
+  complete(
+    month_date = seq.Date(
+      from = min(month_date),
+      to = max(month_date),
+      by = "month"
+    ),
+    fill = list(monthly_homicides = 0)
+  ) %>%
+  arrange(month_date)
