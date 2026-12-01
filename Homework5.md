@@ -196,3 +196,29 @@ baltimore_plot <- ggplot(
     breaks = c("Summer", "Winter"),
     labels = c("Summer", "Winter")
   ) +
+
+ # Format the horizontal date axis.
+  scale_x_date(
+    breaks = seq.Date(
+      from = as.Date("2008-01-01"),
+      to = as.Date("2018-01-01"),
+      by = "2 years"
+    ),
+    date_labels = "%Y",
+    limits = as.Date(c("2007-01-01", "2018-06-30")),
+    expand = expansion(mult = c(0, 0))
+  ) +
+
+  # Format the vertical count axis.
+  scale_y_continuous(
+    breaks = seq(0, 40, by = 10),
+    limits = c(0, 47),
+    expand = expansion(mult = c(0, 0))
+  ) +
+
+  # Add the graph title and axis labels.
+  labs(
+    title = "Homicides in Baltimore, MD",
+    x = "Date",
+    y = "Monthly homicides"
+  ) +
