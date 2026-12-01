@@ -42,3 +42,23 @@ homicides_raw <- read_csv(
 
 glimpse(homicides_raw)
 
+required_columns <- c(
+  "reported_date",
+  "city",
+  "state"
+)
+
+missing_columns <- setdiff(
+  required_columns,
+  names(homicides_raw)
+)
+
+if (length(missing_columns) > 0) {
+  stop(
+    paste(
+      "The dataset is missing these required columns:",
+      paste(missing_columns, collapse = ", ")
+    )
+  )
+}
+
