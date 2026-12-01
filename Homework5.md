@@ -165,3 +165,11 @@ baltimore_plot <- ggplot(
     color = "#1F5BFF",
     linewidth = 1.15
   ) +
+
+ # Add the dashed red reference line.
+  geom_vline(
+    xintercept = as.numeric(freddie_gray_arrest),
+    color = "#FF3030",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
