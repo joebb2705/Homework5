@@ -118,3 +118,21 @@ baltimore_monthly <- baltimore_homicides %>%
     fill = list(monthly_homicides = 0)
   ) %>%
   arrange(month_date)
+#colder vs warmer months
+baltimore_monthly <- baltimore_monthly %>%
+  mutate(
+    month_number = month(month_date),
+
+    # November through April are colder months.
+    # May through October are warmer months.
+    season = case_when(
+      month_number %in% c(11, 12, 1, 2, 3, 4) ~ "Winter",
+      month_number %in% c(5, 6, 7, 8, 9, 10) ~ "Summer"
+    ),
+
+    # Set the order used in the graph legend.
+    season = factor(
+      season,
+      levels = c("Summer", "Winter")
+    )
+  )
